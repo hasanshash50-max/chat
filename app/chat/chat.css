@@ -50,6 +50,10 @@ input {
     color: #fff;
 }
 
+::placeholder{
+    font-size: 13px;
+}
+
 button {
     padding: 7px 20px;
     margin: 3px 5px;
@@ -107,6 +111,6 @@ button:hover {
 }
 @media(max-width:600px){
     .gpt{
-        height: 588px;
+        height: 584px;
     }
 }
