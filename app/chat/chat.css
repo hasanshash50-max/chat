@@ -42,9 +42,9 @@ body {
 
 input {
     border: solid 2px #d2d2e4;
-    width: 90%;
+    width: 100%;
     border-radius: 30px;
-    padding: 5px;
+    padding: 5px 15px;
     margin-left: 20px;
     outline: none;
     color: #fff;
@@ -104,7 +104,7 @@ button:hover {
     color: #0756b5;
 }
 @media(max-width:600px){
-    body{
-        height: 60vh;
+    .gpt{
+        height: 600px;
     }
 }
