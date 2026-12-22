@@ -78,13 +78,13 @@ button:hover {
 
 .message.user {
     align-self: flex-end;
-    background: linear-gradient(to right, #049af1, #2424e9);
+    background: linear-gradient(to right, #049af1, #2424e9af);
     color: white;
 }
 
 .message.assistant {
     align-self: flex-start;
-    background: linear-gradient( #049af1, #2424ce);
+    background: linear-gradient( #049af1, #3d67db);
     color: #fff;
 }
 
