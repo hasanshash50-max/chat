@@ -32,9 +32,9 @@ export default function Api() {
       <h1>
         Discover <span>Movies</span>
       </h1>
-      {/* <p>
+      <p>
         Search for you favourite movies and explore details , ratings , and more
-      </p> */}
+      </p>
       <input
         type="text"
         placeholder="🔍   Search for a movie..."
@@ -78,9 +78,9 @@ export default function Api() {
 
           <h3>UNDER THE DOME</h3>
 
-          {/* <p id="pr">
+          <p id="pr">
             2026 . Action / Sci-Fi / Thriller . 2h 28m
-          </p> */}
+          </p>
 
           <object className="obj">
             <i>⭐️8.8</i>
