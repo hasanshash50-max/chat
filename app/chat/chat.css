@@ -72,18 +72,18 @@ button:hover {
 
 .message.user {
     align-self: flex-end;
-    background: #049af1;
+    background: linear-gradient(to right, #049af1, #2424e9);
     color: white;
 }
 
 .message.assistant {
     align-self: flex-start;
-    background: white;
-    color: #222;
+    background: linear-gradient( #049af1, #2424ce);
+    color: #fff;
 }
 
 .result {
-    background: #f1f8ff;
+    background: #06dce4;
     color: #222;
     padding: 12px;
     margin-top: 12px;
@@ -102,4 +102,9 @@ button:hover {
     display: inline-block;
     margin-top: 10px;
     color: #0756b5;
+}
+@media(max-width:600px){
+    body{
+        height: 60vh;
+    }
 }
