@@ -9,12 +9,30 @@ export default function Chat() {
     const [loading, setLoading] = useState(false);
 
     const chatEnd = useRef(null);
+    const textArea = useRef(null);
 
     useEffect(() => {
         chatEnd.current?.scrollIntoView({
             behavior: "smooth"
         });
     }, [messages]);
+
+    useEffect(() => {
+        if (textArea.current) {
+            const area = textArea.current;
+
+            area.style.height = "auto";
+
+            const height = Math.min(area.scrollHeight, 120);
+
+            area.style.height = height + "px";
+
+            area.style.borderRadius = height <= 38 ? "30px" : "15px";
+
+            area.style.overflowY =
+                area.scrollHeight > 120 ? "auto" : "hidden";
+        }
+    }, [input]);
 
     async function sendMessage(e) {
         e.preventDefault();
@@ -104,12 +122,13 @@ export default function Chat() {
             </div>
 
             <form className="write" onSubmit={sendMessage}>
-                <input
-                    type="text"
+                <textarea
+                    ref={textArea}
                     placeholder="Write your message..."
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     disabled={loading}
+                    rows={1}
                 />
 
                 <button type="submit" disabled={loading}>

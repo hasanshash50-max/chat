@@ -15,18 +15,19 @@ body {
     padding: 13px;
     color: #fff;
 }
-h3{
+
+h3 {
     position: relative;
     top: 13px;
     font-size: 20px;
 }
 
-.syr{
+.syr {
     display: flex;
     justify-content: right;
 }
 
-img{
+img {
     width: 45px;
     height: 45px;
     border-radius: 50%;
@@ -35,7 +36,7 @@ img{
     top: 22px;
 }
 
-span{
+span {
     position: relative;
     right: 54px;
     top: -14px;
@@ -69,15 +70,16 @@ span{
 input {
     border: solid 2px #d2d2e4;
     width: 100%;
-    border-radius: 30px;
     padding: 6px 15px;
     font-size: 14px;
     outline: none;
     color: #fff;
 }
 
-::placeholder{
+::placeholder {
     font-size: 13px;
+    position: relative;
+    top: -10px;
 }
 
 button {
@@ -135,26 +137,46 @@ button:hover {
     margin-top: 10px;
     color: #0756b5;
 }
-@media(max-width:600px){
-    .gpt{
+
+textarea {
+    border: solid 2px #d2d2e4;
+    width: 100%;
+    border-radius: 30%;
+    padding: 8px 15px;
+    font-size: 14px;
+    outline: none;
+    color: #fff;
+    background: transparent;
+    resize: none;
+    overflow-y: hidden;
+    max-height: 120px;
+    font-family: inherit;
+}
+
+@media(max-width:600px) {
+    .gpt {
         height: 563px;
     }
-    .chat{
+
+    .chat {
         height: 92px;
     }
-    .syr{
+
+    .syr {
         display: flex;
         justify-content: center;
         align-items: center;
         margin-top: 25px;
         margin-left: 105px;
     }
-    img{
+
+    img {
         position: relative;
         top: -18px;
         left: -45px;
     }
-    h3{
+
+    h3 {
         text-align: center;
         margin-top: -15px;
     }
