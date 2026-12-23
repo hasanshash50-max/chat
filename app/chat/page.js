@@ -105,7 +105,12 @@ export default function Chat() {
 
     return (
         <div>
-            <div className="chat">API Chatbot</div>
+            <div className="chat"><h3>API Chatbot</h3>
+                <div className="syr">
+                    <span> AI Syrian Electronic</span>
+                    <img src="./photo.png"></img>
+                </div>
+            </div>
 
             <div className="gpt">
                 {messages.map((message, index) => (
@@ -134,7 +139,7 @@ export default function Chat() {
                 ))}
                 {loading && (
                     <div className="message assistant">
-                        جاري البحث...
+                      ...  انتظر لحظة 
                     </div>
                 )}
 

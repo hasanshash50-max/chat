@@ -9,11 +9,35 @@ body {
 }
 
 .chat {
-    background: linear-gradient(to right, #049af1, #2424e9);
+    background: linear-gradient(to right, #049af1, #0d0d68);
     width: 100%;
     margin: auto;
-    padding: 24px;
+    padding: 15px;
     color: #fff;
+}
+h3{
+    position: relative;
+    top: 13px;
+}
+
+.syr{
+    display: flex;
+    justify-content: right;
+}
+
+img{
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    box-shadow: 0px 0px 10px 0px #7df8f2e8;
+    position: absolute;
+    top: 19px;
+}
+
+span{
+    position: relative;
+    right: 54px;
+    top: -11px;
 }
 
 .gpt {
@@ -30,7 +54,7 @@ body {
 
 .write {
     width: 100%;
-    background: linear-gradient(to right, #049af1, #2424e9);
+    background: linear-gradient(to right, #049af1, #0d0d68);
     padding-inline: 20px;
     margin: auto;
     padding: 17px;
@@ -78,13 +102,13 @@ button:hover {
 
 .message.user {
     align-self: flex-end;
-    background: linear-gradient(to right, #049af1, #2424e9af);
+    background: linear-gradient(to right, #049af1, #0d0d68);
     color: white;
 }
 
 .message.assistant {
     align-self: flex-start;
-    background: linear-gradient( #049af1, #3d67db);
+    background: linear-gradient(to right, #049af1, #0d0d68);
     color: #fff;
 }
 
