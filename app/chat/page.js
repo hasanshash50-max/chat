@@ -23,77 +23,47 @@ export default function Chat() {
 
         const question = input.trim();
 
-        setMessages((prev) => [
-            ...prev,
+        const updatedMessages = [
+            ...messages,
             { text: question, sender: "user" }
-        ]);
+        ];
 
+        setMessages(updatedMessages);
         setInput("");
         setLoading(true);
 
         try {
-            const language = /[\u0600-\u06FF]/.test(question)
-                ? "ar"
-                : "en";
-
-            const url = new URL(
-                `https://${language}.wikipedia.org/w/api.php`
-            );
-
-            url.search = new URLSearchParams({
-                action: "query",
-                list: "search",
-                srsearch: question,
-                srlimit: "3",
-                format: "json",
-                origin: "*"
-            }).toString();
-
-            const response = await fetch(url.toString());
-
-            if (!response.ok) {
-                throw new Error(`HTTP error: ${response.status}`);
-            }
+            const response = await fetch("/chat/api", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    messages: updatedMessages
+                })
+            });
 
             const data = await response.json();
 
-            const results = data.query?.search || [];
-
-            if (results.length === 0) {
-                setMessages((prev) => [
-                    ...prev,
-                    {
-                        text: "لم أجد نتائج لهذا البحث. جرّب كلمات أخرى.",
-                        sender: "assistant"
-                    }
-                ]);
-            } else {
-                setMessages((prev) => [
-                    ...prev,
-                    {
-                        text: "وجدت لك هذه النتائج:",
-                        sender: "assistant",
-                        results: results.map((item) => ({
-                            title: item.title,
-                            extract: item.snippet.replace(
-                                /<[^>]*>/g,
-                                ""
-                            ),
-                            link: `https://${language}.wikipedia.org/wiki/${encodeURIComponent(
-                                item.title.replace(/ /g, "_")
-                            )}`
-                        }))
-                    }
-                ]);
+            if (!response.ok) {
+                throw new Error(data.error || "حدث خطأ في الاتصال");
             }
-
-        } catch (error) {
-            console.error("Search error:", error);
 
             setMessages((prev) => [
                 ...prev,
                 {
-                    text: "تعذر الاتصال بخدمة البحث. تحقق من اتصال الإنترنت وحاول مجدداً.",
+                    text: data.answer,
+                    sender: "assistant"
+                }
+            ]);
+
+        } catch (error) {
+            console.error("Chat Error:", error);
+
+            setMessages((prev) => [
+                ...prev,
+                {
+                    text: "تعذر الاتصال بالذكاء الاصطناعي. حاول مجدداً.",
                     sender: "assistant"
                 }
             ]);
@@ -105,10 +75,12 @@ export default function Chat() {
 
     return (
         <div>
-            <div className="chat"><h3>API Chatbot</h3>
+            <div className="chat">
+                <h3>API Chatbot</h3>
+
                 <div className="syr">
                     <span> AI Syrian Electronic</span>
-                    <img src="./photo.png"></img>
+                    <img src="./photo.png" />
                 </div>
             </div>
 
@@ -119,27 +91,12 @@ export default function Chat() {
                         className={`message ${message.sender}`}
                     >
                         {message.text}
-
-                        {message.results?.map((result, i) => (
-                            <div className="result" key={i}>
-                                <h3>{result.title}</h3>
-
-                                <p>{result.extract}</p>
-
-                                <a
-                                    href={result.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    اقرأ المزيد
-                                </a>
-                            </div>
-                        ))}
                     </div>
                 ))}
+
                 {loading && (
                     <div className="message assistant">
-                      ...  انتظر لحظة 
+                        ... انتظر لحظة
                     </div>
                 )}
 
@@ -152,6 +109,7 @@ export default function Chat() {
                     placeholder="Write your message..."
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
+                    disabled={loading}
                 />
 
                 <button type="submit" disabled={loading}>
