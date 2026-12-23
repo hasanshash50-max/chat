@@ -12,7 +12,7 @@ body {
     background: linear-gradient(to right, #0386d1, #0d0d68);
     width: 100%;
     margin: auto;
-    padding: 15px;
+    padding: 13px;
     color: #fff;
 }
 h3{
@@ -146,8 +146,8 @@ button:hover {
         display: flex;
         justify-content: center;
         align-items: center;
-        margin-top: 30px;
-        margin-left: 100px;
+        margin-top: 25px;
+        margin-left: 105px;
     }
     img{
         position: relative;
@@ -156,6 +156,6 @@ button:hover {
     }
     h3{
         text-align: center;
-        margin-top: -20px;
+        margin-top: -15px;
     }
 }
