@@ -56,10 +56,10 @@ span{
 
 .write {
     width: 100%;
-     background: linear-gradient(to right, #0386d1, #0d0d68);
+    background: linear-gradient(to right, #0386d1, #0d0d68);
     padding-inline: 20px;
     margin: auto;
-    padding: 14px;
+    padding: 17px;
     position: relative;
     display: flex;
     justify-content: space-between;
