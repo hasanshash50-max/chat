@@ -9,7 +9,7 @@ body {
 }
 
 .chat {
-    background: linear-gradient(to right, #049af1, #0d0d68);
+    background: linear-gradient(to right, #0386d1, #0d0d68);
     width: 100%;
     margin: auto;
     padding: 15px;
@@ -56,7 +56,7 @@ span{
 
 .write {
     width: 100%;
-    background: linear-gradient(to right, #049af1, #0d0d68);
+     background: linear-gradient(to right, #0386d1, #0d0d68);
     padding-inline: 20px;
     margin: auto;
     padding: 14px;
@@ -104,13 +104,13 @@ button:hover {
 
 .message.user {
     align-self: flex-end;
-    background: linear-gradient(to right, #049af1, #0d0d68);
+    background: linear-gradient(to right, #0386d1, #0d0d68);
     color: white;
 }
 
 .message.assistant {
     align-self: flex-start;
-    background: linear-gradient(to right, #049af1, #0d0d68);
+     background: linear-gradient(to right, #0386d1, #0d0d68);
     color: #fff;
 }
 
@@ -137,7 +137,7 @@ button:hover {
 }
 @media(max-width:600px){
     .gpt{
-        height: 565px;
+        height: 563px;
     }
     .chat{
         height: 92px;
