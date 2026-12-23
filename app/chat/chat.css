@@ -44,7 +44,7 @@ span{
 
 .gpt {
     width: 100%;
-    background: #7df8f2e8;
+    background: #61f8fd;
     margin: auto;
     height: 490px;
     overflow-y: auto;
@@ -110,7 +110,7 @@ button:hover {
 
 .message.assistant {
     align-self: flex-start;
-     background: linear-gradient(to right, #0386d1, #0d0d68);
+    background: #049ff8;
     color: #fff;
 }
 
