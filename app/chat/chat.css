@@ -137,7 +137,7 @@ button:hover {
 }
 @media(max-width:600px){
     .gpt{
-        height: 581px;
+        height: 576px;
     }
     .chat{
         height: 92px;
@@ -151,8 +151,8 @@ button:hover {
     }
     img{
         position: relative;
-        top: -15px;
-        left: -43px;
+        top: -18px;
+        left: -45px;
     }
     h3{
         text-align: center;
