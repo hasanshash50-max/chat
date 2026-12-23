@@ -96,7 +96,7 @@ export default function Chat() {
 
                 {loading && (
                     <div className="message assistant">
-                        ... انتظر لحظة
+                        ....يكتب
                     </div>
                 )}
 
