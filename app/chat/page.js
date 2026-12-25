@@ -81,7 +81,7 @@ export default function Chat() {
             setMessages((prev) => [
                 ...prev,
                 {
-                    text: "نعذر الاتصال بالخادم",
+                    text: "تعذر الاتصال بالخادم",
                     sender: "assistant"
                 }
             ]);
