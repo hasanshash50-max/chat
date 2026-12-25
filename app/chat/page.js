@@ -81,7 +81,7 @@ export default function Chat() {
             setMessages((prev) => [
                 ...prev,
                 {
-                    text: "تعذر الاتصال بالذكاء الاصطناعي. حاول مجدداً.",
+                    text: "نعذر الاتصال بالخادم",
                     sender: "assistant"
                 }
             ]);
