@@ -4,7 +4,7 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
 
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const MODELS = [ "gemini-3.5-flash-lite","gemini-3.8-flash"];
 
 // بحث بالنت (اختياري): بيشتغل إذا ضفت TAVILY_API_KEY
 async function searchWeb(query) {
@@ -57,6 +57,7 @@ export async function POST(request) {
         const today = new Date().toISOString().slice(0, 10);
 
         const config = {
+            thinkingConfig: { thinkingLevel: "low" }, // رد أسرع
                 systemInstruction: `
 You are AI Syrian Electronic, an advanced general-purpose AI assistant.
 
