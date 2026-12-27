@@ -3,6 +3,24 @@
 import { useState, useRef, useEffect } from "react";
 import "./chat.css";
 
+const hasArabic = (text) => /[\u0600-\u06FF]/.test(text);
+
+// كل سطر إلو اتجاهو: العربي من اليمين، والإنكليزي والكود من اليسار
+function renderText(text) {
+    let inCode = false;
+    return text.split("\n").map((line, i) => {
+        if (line.trim().startsWith("```")) {
+            inCode = !inCode;
+            return null;
+        }
+        return (
+            <div key={i} className="line" dir={!inCode && hasArabic(line) ? "rtl" : "ltr"}>
+                {line || "\u00A0"}
+            </div>
+        );
+    });
+}
+
 export default function Chat() {
     const [input, setInput] = useState("");
     const [messages, setMessages] = useState([]);
@@ -108,13 +126,13 @@ export default function Chat() {
                         key={index}
                         className={`message ${message.sender}`}
                     >
-                        {message.text}
+                        {renderText(message.text)}
                     </div>
                 ))}
 
                 {loading && (
-                    <div className="message assistant">
-                        ....يكتب
+                    <div className="message assistant" dir="rtl">
+                        يكتب....
                     </div>
                 )}
 
@@ -124,6 +142,7 @@ export default function Chat() {
             <form className="write" onSubmit={sendMessage}>
                 <textarea
                     ref={textArea}
+                    dir={hasArabic(input) ? "rtl" : "ltr"}
                     placeholder="Write your message..."
                     value={input}
                     onChange={(e) => setInput(e.target.value)}

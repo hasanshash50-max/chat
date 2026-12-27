@@ -181,3 +181,7 @@ textarea {
         margin-top: -15px;
     }
 }
+
+.line {
+    text-align: start;
+}
