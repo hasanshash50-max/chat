@@ -5,7 +5,7 @@
 }
 
 body {
-    min-height: 100vh;
+    height: 100vh;
 }
 
 .chat {
@@ -27,7 +27,7 @@ h3 {
     justify-content: right;
 }
 
-.syr img {
+img {
     width: 45px;
     height: 45px;
     border-radius: 50%;
@@ -36,7 +36,7 @@ h3 {
     top: 22px;
 }
 
-.syr span {
+span {
     position: relative;
     right: 54px;
     top: -14px;
@@ -58,40 +58,42 @@ h3 {
 .write {
     width: 100%;
     background: linear-gradient(to right, #0386d1, #0d0d68);
-    padding: 17px;
+    padding-inline: 20px;
     margin: auto;
+    padding: 17px;
     position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
 }
 
-.write button {
-    padding: 7px 20px;
-    margin: 3px 5px;
-    background: #09f5e9;
-    border-radius: 30px;
-    position: relative;
-    left: 7px;
-    border: 0;
-    white-space: nowrap;
-}
-
-.write button:hover:not(:disabled) {
-    cursor: pointer;
-    background: #09f5e9b7;
-}
-
-.write button:disabled {
-    opacity: 0.7;
-    cursor: wait;
+input {
+    border: solid 2px #d2d2e4;
+    width: 100%;
+    padding: 6px 15px;
+    font-size: 14px;
+    outline: none;
+    color: #fff;
 }
 
 ::placeholder {
     font-size: 13px;
     position: relative;
     top: -2px;
+}
+
+button {
+    padding: 7px 20px;
+    margin: 3px 5px;
+    background: #09f5e9;
+    border-radius: 30px;
+    position: relative;
+    left: 7px;
+}
+
+button:hover {
+    cursor: pointer;
+    background: #09f5e9b7;
 }
 
 .message {
@@ -114,71 +116,32 @@ h3 {
     color: #fff;
 }
 
-.line {
-    text-align: start;
-    min-height: 1em;
-}
-
-.typing-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: normal;
-}
-
-.typing-dots {
-    display: inline-flex;
-    gap: 3px;
-}
-
-.typing-dots i {
-    width: 5px;
-    height: 5px;
-    display: inline-block;
-    border-radius: 50%;
-    background: #fff;
-    animation: typingPulse 1s infinite ease-in-out;
-}
-
-.typing-dots i:nth-child(2) {
-    animation-delay: 0.15s;
-}
-
-.typing-dots i:nth-child(3) {
-    animation-delay: 0.3s;
-}
-
-@keyframes typingPulse {
-    0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
-    30% { opacity: 1; transform: translateY(-3px); }
-}
-
-.sources {
-    border-top: 1px solid rgba(255, 255, 255, 0.45);
+.result {
+    background: #7df8f2e8;
+    color: #222;
+    padding: 12px;
     margin-top: 12px;
-    padding-top: 9px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    white-space: normal;
+    border-radius: 10px;
 }
 
-.sources-title {
-    font-weight: 700;
-    margin-bottom: 2px;
+.result h3 {
+    margin-bottom: 8px;
 }
 
-.sources a {
-    color: #fff;
-    text-decoration: underline;
-    overflow-wrap: anywhere;
-    font-size: 13px;
+.result p {
+    line-height: 1.6;
+}
+
+.result a {
+    display: inline-block;
+    margin-top: 10px;
+    color: #0756b5;
 }
 
 textarea {
     border: solid 2px #d2d2e4;
     width: 100%;
-    border-radius: 30px;
+    border-radius: 30%;
     padding: 8px 15px;
     font-size: 14px;
     outline: none;
@@ -188,10 +151,6 @@ textarea {
     overflow-y: hidden;
     max-height: 120px;
     font-family: inherit;
-}
-
-textarea:disabled {
-    opacity: 0.8;
 }
 
 @media(max-width:600px) {
@@ -211,7 +170,7 @@ textarea:disabled {
         margin-left: 105px;
     }
 
-    .syr img {
+    img {
         position: relative;
         top: -18px;
         left: -45px;
@@ -221,8 +180,8 @@ textarea:disabled {
         text-align: center;
         margin-top: -15px;
     }
+}
 
-    .message {
-        max-width: 94%;
-    }
+.line {
+    text-align: start;
 }
