@@ -14,32 +14,27 @@ body {
     margin: auto;
     padding: 13px;
     color: #fff;
-}
-
-h3 {
     position: relative;
-    top: 13px;
-    font-size: 20px;
 }
 
 .syr {
     display: flex;
-    justify-content: right;
+    justify-content: center;
 }
 
 img {
-    width: 45px;
-    height: 45px;
+    width: 47px;
+    height: 47px;
     border-radius: 50%;
     box-shadow: 0px 0px 10px 0px #7df8f2e8;
-    position: absolute;
-    top: 22px;
+    position: relative;
+    top: -1px;
+    left: 18px;
 }
 
 span {
     position: relative;
-    right: 54px;
-    top: -14px;
+    top: 8px;
     font-size: 18px;
 }
 
@@ -55,45 +50,44 @@ span {
     gap: 12px;
 }
 
+input {
+    padding: 5px;
+}
+
 .write {
     width: 100%;
     background: linear-gradient(to right, #0386d1, #0d0d68);
-    padding-inline: 20px;
     margin: auto;
-    padding: 17px;
+    padding: 14px;
     position: relative;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    gap: 10px;
+    align-items: flex-end;
 }
 
-input {
-    border: solid 2px #d2d2e4;
-    width: 100%;
-    padding: 6px 15px;
-    font-size: 14px;
-    outline: none;
-    color: #fff;
+.write textarea::placeholder {
+    color: #c9d6ff;
 }
 
-::placeholder {
-    font-size: 13px;
-    position: relative;
-    top: -2px;
-}
-
-button {
-    padding: 7px 20px;
-    margin: 3px 5px;
+.write button {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 22px;
     background: #09f5e9;
-    border-radius: 30px;
-    position: relative;
-    left: 7px;
+    color: #06063a;
+    font: inherit;
+    cursor: pointer;
 }
 
-button:hover {
-    cursor: pointer;
+.write button:hover {
     background: #09f5e9b7;
+}
+
+.write button:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 .message {
@@ -138,19 +132,27 @@ button:hover {
     color: #0756b5;
 }
 
-textarea {
-    border: solid 2px #d2d2e4;
-    width: 100%;
-    border-radius: 30%;
-    padding: 8px 15px;
-    font-size: 14px;
-    outline: none;
-    color: #fff;
+.write textarea {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    max-height: 120px;
+    padding: 9px 16px;
+    border: 2px solid #d2d2e4;
+    border-radius: 22px;
     background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 22px;
+    text-align: start;
+    outline: none;
     resize: none;
     overflow-y: hidden;
-    max-height: 120px;
-    font-family: inherit;
+}
+
+.write textarea:focus {
+    border-color: #09f5e9;
 }
 
 @media(max-width:600px) {
@@ -172,13 +174,14 @@ textarea {
 
     img {
         position: relative;
-        top: -18px;
-        left: -45px;
+        top: -28px;
+        left: -130px;
     }
 
-    h3 {
-        text-align: center;
-        margin-top: -15px;
+    span{
+        position: relative;
+        left: -30px;
+        top: 14px;
     }
 }
 

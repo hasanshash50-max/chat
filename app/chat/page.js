@@ -9,7 +9,7 @@ const hasArabic = (text) => /[\u0600-\u06FF]/.test(text);
 function renderText(text) {
     let inCode = false;
     return text.split("\n").map((line, i) => {
-        if (line.trim().startsWith("```")) {
+        if (line.trim().startsWith("`")) {
             inCode = !inCode;
             return null;
         }
@@ -41,16 +41,26 @@ export default function Chat() {
 
             area.style.height = "auto";
 
-            const height = Math.min(area.scrollHeight, 120);
+            // منضيف سماكة الإطار حتى ما ينقص السطر من تحت
+            const full = area.scrollHeight + area.offsetHeight - area.clientHeight;
 
-            area.style.height = height + "px";
-
-            area.style.borderRadius = height <= 38 ? "30px" : "15px";
-
-            area.style.overflowY =
-                area.scrollHeight > 120 ? "auto" : "hidden";
+            area.style.height = Math.min(full, 120) + "px";
+            area.style.overflowY = full > 120 ? "auto" : "hidden";
         }
     }, [input]);
+
+    // فاضي أو عربي: من اليمين. إنكليزي بس: من اليسار
+    const inputDir = !hasArabic(input) && /[A-Za-z]/.test(input) ? "ltr" : "rtl";
+
+    // على الكمبيوتر: Enter بيبعت و Shift+Enter سطر جديد
+    function handleKeyDown(e) {
+        const hasMouse = window.matchMedia("(pointer: fine)").matches;
+
+        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && hasMouse) {
+            e.preventDefault();
+            e.currentTarget.form.requestSubmit();
+        }
+    }
 
     async function sendMessage(e) {
         e.preventDefault();
@@ -112,7 +122,6 @@ export default function Chat() {
     return (
         <div>
             <div className="chat">
-                <h3>API Chatbot</h3>
 
                 <div className="syr">
                     <span> AI Syrian Electronic</span>
@@ -132,21 +141,20 @@ export default function Chat() {
 
                 {loading && (
                     <div className="message assistant" dir="rtl">
-                        يكتب....
+                       جار الكتابة ...
                     </div>
                 )}
-
                 <div ref={chatEnd}></div>
             </div>
 
             <form className="write" onSubmit={sendMessage}>
                 <textarea
                     ref={textArea}
-                    dir={hasArabic(input) ? "rtl" : "ltr"}
+                    dir={inputDir}
                     placeholder="اكتب سؤالك هنا..."
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    disabled={loading}
+                    onKeyDown={handleKeyDown}
                     rows={1}
                 />
 
