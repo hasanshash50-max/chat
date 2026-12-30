@@ -99,7 +99,7 @@ export default function Chat() {
             setMessages((prev) => [
                 ...prev,
                 {
-                    text: "تعذر الاتصال بالخادم",
+                    text: error.message || "تعذر الاتصال بالخادم",
                     sender: "assistant"
                 }
             ]);
@@ -143,7 +143,7 @@ export default function Chat() {
                 <textarea
                     ref={textArea}
                     dir={hasArabic(input) ? "rtl" : "ltr"}
-                    placeholder="Write your message..."
+                    placeholder="اكتب سؤالك هنا..."
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     disabled={loading}
