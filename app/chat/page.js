@@ -151,7 +151,7 @@ export default function Chat() {
     }
 
     function deleteChat(id) {
-        if (!window.confirm("هل تريد حذف هذه المحادثة ؟")) return;
+        if (!window.confirm("هل تريد حذف هذه المحادثة؟")) return;
 
         setChats((prev) => storeChats(prev.filter((c) => c.id !== id)));
         if (id === chatId) newChat();
