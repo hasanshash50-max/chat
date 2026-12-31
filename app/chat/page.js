@@ -71,7 +71,7 @@ export default function Chat() {
 
     // المحادثات المحفوظة على جهاز المستخدم
     const [chats, setChats] = useState([]);
-    const [chatId, setChatId] = useState(() => Date.now());
+    const [chatId, setChatId] = useState(null);
     const [listOpen, setListOpen] = useState(false);
 
     const photosInput = useRef(null);
@@ -116,7 +116,7 @@ export default function Chat() {
 
     // منحفظ بعد ما يخلص الجواب
     useEffect(() => {
-        if (loading || !messages.length) return;
+        if (loading || !chatId || !messages.length) return;
 
         const clean = messages.map((m) => ({
             ...m,
@@ -136,7 +136,7 @@ export default function Chat() {
     }, [messages, loading]);
 
     function newChat() {
-        setChatId(Date.now());
+        setChatId(null);
         setMessages([]);
         setInput("");
         setFiles([]);
@@ -151,7 +151,7 @@ export default function Chat() {
     }
 
     function deleteChat(id) {
-        if (!window.confirm("هل تريد حذف هذه المحادثة؟")) return;
+        if (!window.confirm("بدك تمحي هالمحادثة؟")) return;
 
         setChats((prev) => storeChats(prev.filter((c) => c.id !== id)));
         if (id === chatId) newChat();
@@ -202,6 +202,9 @@ export default function Chat() {
         e.preventDefault();
 
         if ((!input.trim() && !files.length) || loading) return;
+
+        // رقم المحادثة بينعطى وقت أول رسالة
+        if (!chatId) setChatId(Date.now());
 
         const question = input.trim();
 
@@ -258,7 +261,7 @@ export default function Chat() {
                 for (const word of words) {
                     answer += word;
                     show();
-                    await new Promise((resolve) => setTimeout(resolve, 40));
+                    await new Promise((resolve) => setTimeout(resolve, 90));
                 }
             }
 
