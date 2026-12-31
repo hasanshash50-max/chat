@@ -1,171 +1,3 @@
-// "use client";
-
-// import { useState, useRef, useEffect } from "react";
-// import "./chat.css";
-
-// const hasArabic = (text) => /[\u0600-\u06FF]/.test(text);
-
-// // كل سطر إلو اتجاهو: العربي من اليمين، والإنكليزي والكود من اليسار
-// function renderText(text) {
-//     let inCode = false;
-//     return text.split("\n").map((line, i) => {
-//         if (line.trim().startsWith("`")) {
-//             inCode = !inCode;
-//             return null;
-//         }
-//         return (
-//             <div key={i} className="line" dir={!inCode && hasArabic(line) ? "rtl" : "ltr"}>
-//                 {line || "\u00A0"}
-//             </div>
-//         );
-//     });
-// }
-
-// export default function Chat() {
-//     const [input, setInput] = useState("");
-//     const [messages, setMessages] = useState([]);
-//     const [loading, setLoading] = useState(false);
-
-//     const chatEnd = useRef(null);
-//     const textArea = useRef(null);
-
-//     useEffect(() => {
-//         chatEnd.current?.scrollIntoView({
-//             behavior: "smooth"
-//         });
-//     }, [messages]);
-
-//     useEffect(() => {
-//         if (textArea.current) {
-//             const area = textArea.current;
-
-//             area.style.height = "auto";
-
-//             // منضيف سماكة الإطار حتى ما ينقص السطر من تحت
-//             const full = area.scrollHeight + area.offsetHeight - area.clientHeight;
-
-//             area.style.height = Math.min(full, 120) + "px";
-//             area.style.overflowY = full > 120 ? "auto" : "hidden";
-//         }
-//     }, [input]);
-
-//     // فاضي أو عربي: من اليمين. إنكليزي بس: من اليسار
-//     const inputDir = !hasArabic(input) && /[A-Za-z]/.test(input) ? "ltr" : "rtl";
-
-//     // على الكمبيوتر: Enter بيبعت و Shift+Enter سطر جديد
-//     function handleKeyDown(e) {
-//         const hasMouse = window.matchMedia("(pointer: fine)").matches;
-
-//         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && hasMouse) {
-//             e.preventDefault();
-//             e.currentTarget.form.requestSubmit();
-//         }
-//     }
-
-//     async function sendMessage(e) {
-//         e.preventDefault();
-
-//         if (!input.trim() || loading) return;
-
-//         const question = input.trim();
-
-//         const updatedMessages = [
-//             ...messages,
-//             { text: question, sender: "user" }
-//         ];
-
-//         setMessages(updatedMessages);
-//         setInput("");
-//         setLoading(true);
-
-//         try {
-//             const response = await fetch("/chat/api", {
-//                 method: "POST",
-//                 headers: {
-//                     "Content-Type": "application/json"
-//                 },
-//                 body: JSON.stringify({
-//                     messages: updatedMessages
-//                 })
-//             });
-
-//             const data = await response.json();
-
-//             if (!response.ok) {
-//                 throw new Error(data.error || "حدث خطأ في الاتصال");
-//             }
-
-//             setMessages((prev) => [
-//                 ...prev,
-//                 {
-//                     text: data.answer,
-//                     sender: "assistant"
-//                 }
-//             ]);
-
-//         } catch (error) {
-//             console.error("Chat Error:", error);
-
-//             setMessages((prev) => [
-//                 ...prev,
-//                 {
-//                     text: error.message || "تعذر الاتصال بالخادم",
-//                     sender: "assistant"
-//                 }
-//             ]);
-
-//         } finally {
-//             setLoading(false);
-//         }
-//     }
-
-//     return (
-//         <div>
-//             <div className="chat">
-
-//                 <div className="syr">
-//                     <span> AI Syrian Electronic</span>
-//                     <img src="./photo.png" />
-//                 </div>
-//             </div>
-
-//             <div className="gpt">
-//                 {messages.map((message, index) => (
-//                     <div
-//                         key={index}
-//                         className={`message ${message.sender}`}
-//                     >
-//                         {renderText(message.text)}
-//                     </div>
-//                 ))}
-
-//                 {loading && (
-//                     <div className="message assistant" dir="rtl">
-//                        جار الكتابة ...
-//                     </div>
-//                 )}
-//                 <div ref={chatEnd}></div>
-//             </div>
-
-//             <form className="write" onSubmit={sendMessage}>
-//                 <textarea
-//                     ref={textArea}
-//                     dir={inputDir}
-//                     placeholder="اكتب سؤالك هنا..."
-//                     value={input}
-//                     onChange={(e) => setInput(e.target.value)}
-//                     onKeyDown={handleKeyDown}
-//                     rows={1}
-//                 />
-
-//                 <button type="submit" disabled={loading}>
-//                     Send
-//                 </button>
-//             </form>
-//         </div>
-//     );
-// }
-
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -228,12 +60,19 @@ async function readAttachment(file) {
     return { name: file.name, type: isPdf ? "application/pdf" : "text/plain", data: await toBase64(file) };
 }
 
+const STORAGE_KEY = "syrian-chats";
+
 export default function Chat() {
     const [input, setInput] = useState("");
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(false);
     const [files, setFiles] = useState([]);
     const [menuOpen, setMenuOpen] = useState(false);
+
+    // المحادثات المحفوظة على جهاز المستخدم
+    const [chats, setChats] = useState([]);
+    const [chatId, setChatId] = useState(() => Date.now());
+    const [listOpen, setListOpen] = useState(false);
 
     const photosInput = useRef(null);
     const cameraInput = useRef(null);
@@ -262,6 +101,62 @@ export default function Chat() {
         }
     }, [input]);
 
+    useEffect(() => {
+        try {
+            setChats(JSON.parse(localStorage.getItem(STORAGE_KEY)) || []);
+        } catch {}
+    }, []);
+
+    function storeChats(list) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch {}
+        return list;
+    }
+
+    // منحفظ بعد ما يخلص الجواب
+    useEffect(() => {
+        if (loading || !messages.length) return;
+
+        const clean = messages.map((m) => ({
+            ...m,
+            // ما منحفظ محتوى المرفقات حتى ما تتعبى الذاكرة، بس أساميها
+            files: m.files?.map(({ name, type }) => ({ name, type }))
+        }));
+        const first = clean.find((m) => m.sender === "user");
+        const title = first?.text || first?.files?.[0]?.name || "محادثة";
+
+        setChats((prev) => {
+            const old = prev.find((c) => c.id === chatId);
+            if (old && JSON.stringify(old.messages) === JSON.stringify(clean)) return prev;
+
+            const others = prev.filter((c) => c.id !== chatId);
+            return storeChats([{ id: chatId, title: title.slice(0, 40), messages: clean }, ...others].slice(0, 30));
+        });
+    }, [messages, loading]);
+
+    function newChat() {
+        setChatId(Date.now());
+        setMessages([]);
+        setInput("");
+        setFiles([]);
+        setListOpen(false);
+    }
+
+    function openChat(chat) {
+        setChatId(chat.id);
+        setMessages(chat.messages);
+        setFiles([]);
+        setListOpen(false);
+    }
+
+    function deleteChat(id) {
+        if (!window.confirm("بدك تمحي هالمحادثة؟")) return;
+
+        setChats((prev) => storeChats(prev.filter((c) => c.id !== id)));
+        if (id === chatId) newChat();
+    }
+
     // فاضي أو عربي: من اليمين. إنكليزي بس: من اليسار
     const inputDir = !hasArabic(input) && /[A-Za-z]/.test(input) ? "ltr" : "rtl";
 
@@ -286,7 +181,7 @@ export default function Chat() {
                 const item = await readAttachment(file);
                 const total = next.reduce((sum, f) => sum + f.data.length, item.data.length);
 
-                if (next.length >= 4 || total > 4.5 * 1024 * 1024) {
+                if (next.length >= 4 || total > 4 * 1024 * 1024) {
                     throw new Error("كتير: أقصى شي 4 مرفقات وحجم إجمالي صغير");
                 }
                 next = [...next, item];
@@ -322,7 +217,7 @@ export default function Chat() {
         setLoading(true);
 
         // منبعت ملفات آخر رسالة فيها ملفات بس، حتى ما يتقل الطلب
-        const lastWithFiles = updatedMessages.findLastIndex((m) => m.files?.length);
+        const lastWithFiles = updatedMessages.findLastIndex((m) => m.files?.some((f) => f.data));
         const payload = updatedMessages.map((m, i) =>
             i === lastWithFiles ? m : { text: m.text, sender: m.sender }
         );
@@ -393,6 +288,29 @@ export default function Chat() {
                     <span> AI Syrian Electronic</span>
                     <img src="./photo.png" />
                 </div>
+
+                <button type="button" className="top history" disabled={loading}
+                    onClick={() => setListOpen(!listOpen)}>
+                    ☰ المحادثات
+                </button>
+                <button type="button" className="top new" disabled={loading} onClick={newChat}>
+                    ✎ محادثة جديدة
+                </button>
+
+                {listOpen && (
+                    <div className="list" dir="rtl">
+                        {!chats.length && <div>لا يوجد محادثات محفوظة</div>}
+                        {chats.map((chat) => (
+                            <div key={chat.id} className="row">
+                                <button type="button" className={chat.id === chatId ? "open active" : "open"}
+                                    onClick={() => openChat(chat)}>
+                                    {chat.title}
+                                </button>
+                                <button type="button" aria-label="حذف" onClick={() => deleteChat(chat.id)}>🗑️</button>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
 
             <div className="gpt">
@@ -402,7 +320,7 @@ export default function Chat() {
                         className={`message ${message.sender}`}
                     >
                         {message.files?.map((file, i) =>
-                            file.type.startsWith("image/") ? (
+                            file.data && file.type.startsWith("image/") ? (
                                 <img key={i} className="att" alt={file.name} src={`data:${file.type};base64,${file.data}`} />
                             ) : (
                                 <div key={i} className="line">📄 {file.name}</div>
