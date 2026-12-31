@@ -244,7 +244,7 @@ export default function Chat() {
 
     useEffect(() => {
         chatEnd.current?.scrollIntoView({
-            behavior: "smooth"
+            behavior: "auto"
         });
     }, [messages]);
 
@@ -338,19 +338,36 @@ export default function Chat() {
                 })
             });
 
-            const data = await response.json();
-
             if (!response.ok) {
+                const data = await response.json();
                 throw new Error(data.error || "حدث خطأ في الاتصال");
             }
 
-            setMessages((prev) => [
-                ...prev,
-                {
-                    text: data.answer,
-                    sender: "assistant"
-                }
+            const images = JSON.parse(decodeURIComponent(response.headers.get("X-Images") || "%5B%5D"));
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let answer = "";
+
+            const show = (extra) => setMessages([
+                ...updatedMessages,
+                { text: answer, sender: "assistant", ...extra }
             ]);
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                // منعرض كلمة كلمة
+                const words = decoder.decode(value, { stream: true }).match(/\S+\s*|\s+/g) || [];
+
+                for (const word of words) {
+                    answer += word;
+                    show();
+                    await new Promise((resolve) => setTimeout(resolve, 35));
+                }
+            }
+
+            show({ images });
 
         } catch (error) {
             console.error("Chat Error:", error);
@@ -392,10 +409,16 @@ export default function Chat() {
                             )
                         )}
                         {message.text && renderText(message.text)}
+                        {message.images?.map((url) => (
+                            <a key={url} href={url} target="_blank" rel="noreferrer">
+                                <img className="att" src={url} alt="" referrerPolicy="no-referrer"
+                                    onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                            </a>
+                        ))}
                     </div>
                 ))}
 
-                {loading && (
+                {loading && messages[messages.length - 1]?.sender === "user" && (
                     <div className="message assistant" dir="rtl">
                         يكتب....
                     </div>
