@@ -166,23 +166,6 @@ export async function POST(request) {
         const hasFile = latestParts.some((part) => part.inlineData);
         // مع صورة أو ملف ما منبحث، منقرا المرفق مباشرة
         const needsImages = !hasFile && wantsImages(latestQuestion);
-        // السلامات إلها جواب ثابت (الشكر و ok منتركهن للموديل)
-        if (!hasFile && isSmallTalk(latestQuestion) && !/^(شكرا|شكراً|يسلمو|تمام|thanks|thank you|ok)/i.test(latestQuestion)) {
-            // منرد عالسلام بالأول، وبعدين منعرض المساعدة
-            const hello =
-                /السلام|^سلام/.test(latestQuestion) ? "وعليكم السلام ورحمة الله!" :
-                /صباح/.test(latestQuestion) ? "صباح النور!" :
-                /مساء/.test(latestQuestion) ? "مساء النور!" :
-                /كيف|شلون|أخبار|اخبار/.test(latestQuestion) ? "الحمد لله، أنا بخير. وأنت كيف حالك؟" :
-                /how are you/i.test(latestQuestion) ? "I'm fine, thank you! How are you?" :
-                /^(hi|hello|hey)/i.test(latestQuestion) ? "Hello!" : "أهلاً وسهلاً!";
-            const offer = /^[a-z]/i.test(latestQuestion.trim()) ? "How can I help you today?" : "كيف يمكنني خدمتك اليوم؟";
-
-            return new Response(`${hello} ${offer} 😁`, {
-                headers: { "Content-Type": "text/plain; charset=utf-8" }
-            });
-        }
-
         // طلب الصور منجاوبو مباشرة بدون الموديل
         if (needsImages) {
             let images = await searchImages(latestQuestion);
@@ -202,6 +185,7 @@ export async function POST(request) {
 أنت مساعد ذكي عام اسمه AI Syrian Electronic.
 
 قواعد الإجابة:
+- بالسلامات (كيفك، شو أخبارك، مرحبا) رد على سؤالو بالتحديد بشكل طبيعي وقصير، ونوّع الصياغة وما تكرر نفس الجملة، وبدون إيموجي. انتبه للإملاء.
 - جاوب باختصار وبالمفيد: من سطر لأربع أسطر، وطوّل بس إذا طلب المستخدم شرح أو كود.
 - أجب عن الأسئلة المفيدة في البرمجة، الدراسة، العلوم، التاريخ، الجغرافيا، الأخبار، الأعمال، الحياة اليومية وغيرها.
 - أجب بلغة المستخدم وبأسلوب واضح وودود. إذا كتب باللهجة الشامية، يمكنك الرد بلهجة مفهومة أو بالعربية الفصحى حسب السياق.
@@ -228,7 +212,7 @@ ${canSearch
             contents,
             config: {
                 systemInstruction: buildInstruction(web, Boolean(tools)),
-                temperature: 0.3,
+                temperature: needsSearch ? 0.3 : 0.9,
                 maxOutputTokens: 4096,
                 abortSignal: AbortSignal.timeout(60000),
                 ...(tools && { tools })
@@ -312,4 +296,3 @@ ${canSearch
         return Response.json({ error: message }, { status });
     }
 }
-
