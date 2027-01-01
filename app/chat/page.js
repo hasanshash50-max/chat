@@ -261,7 +261,7 @@ export default function Chat() {
                 for (const word of words) {
                     answer += word;
                     show();
-                    await new Promise((resolve) => setTimeout(resolve, 90));
+                    await new Promise((resolve) => setTimeout(resolve, 60));
                 }
             }
 

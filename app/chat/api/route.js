@@ -37,7 +37,7 @@ async function wikiImages(query) {
     const lang = /[\u0600-\u06FF]/.test(topic) ? "ar" : "en";
     const params = new URLSearchParams({
         action: "query", format: "json", generator: "search", gsrsearch: topic,
-        gsrlimit: "4", prop: "pageimages", piprop: "thumbnail", pithumbsize: "600"
+        gsrlimit: "1", prop: "pageimages", piprop: "thumbnail", pithumbsize: "600"
     });
 
     try {
@@ -77,11 +77,43 @@ async function searchImages(query) {
         return (data.images || [])
             .map((image) => (typeof image === "string" ? image : image?.url))
             .filter((url) => url?.startsWith("https://"))
-            .slice(0, 4);
+            .slice(0, 1);
     } catch (error) {
         console.warn("Image search failed:", error.message);
         return [];
     }
+}
+
+// منسأل الموديل: المستخدم بدو صورة؟ صورة مين؟ (بيفهم "كمان وحدة" من المحادثة)
+async function imageSubject(contents) {
+    const chat = contents
+        .slice(-6)
+        .map((m) => `${m.role}: ${m.parts.find((p) => p.text)?.text?.slice(0, 200) || ""}`)
+        .join("\n");
+
+    for (const model of MODELS) {
+        try {
+            const stream = await ai.models.generateContentStream({
+                model,
+                contents: chat,
+                config: {
+                    systemInstruction: "If the LAST user message asks to see or receive a picture, reply with only the full name of the subject, in the user's language (use the conversation to resolve words like 'another one'). Otherwise reply only NONE.",
+                    temperature: 0,
+                    abortSignal: AbortSignal.timeout(10000)
+                }
+            });
+            let text = "";
+            for await (const chunk of stream) text += chunk.text || "";
+            text = text.trim();
+            return !text || /^NONE/i.test(text) ? "" : text.slice(0, 80);
+        } catch (error) {
+            console.warn(`${model} image subject failed:`, error.message);
+        }
+    }
+
+    // احتياط إذا الموديل ما رد
+    const last = contents[contents.length - 1].parts.find((p) => p.text)?.text || "";
+    return wantsImages(last) ? last : "";
 }
 
 async function searchWeb(query) {
@@ -165,13 +197,16 @@ export async function POST(request) {
         const latestQuestion = latestParts.find((part) => part.text)?.text || "";
         const hasFile = latestParts.some((part) => part.inlineData);
         // مع صورة أو ملف ما منبحث، منقرا المرفق مباشرة
-        const needsImages = !hasFile && wantsImages(latestQuestion);
+        const mentionsImage = /صور|photo|picture|image|كمان وحد|وحدة تانية/i.test(latestQuestion);
+        const subject = !hasFile && mentionsImage ? await imageSubject(contents) : "";
+        const needsImages = Boolean(subject);
         // طلب الصور منجاوبو مباشرة بدون الموديل
         if (needsImages) {
-            let images = await searchImages(latestQuestion);
-            if (!images.length) images = await wikiImages(latestQuestion);
+            // ويكيبيديا أول لأنها أدق بالأشخاص والأماكن
+            let images = await wikiImages(subject);
+            if (!images.length) images = await searchImages(subject);
 
-            return new Response(images.length ? "تفضل، هي الصور:" : "ما لقيت صور لهالطلب، جرّب اكتب الاسم بشكل أوضح.", {
+            return new Response(images.length ? `تفضل، هي صورة ${subject}:` : "ما لقيت صور لهالطلب، جرّب اكتب الاسم بشكل أوضح.", {
                 headers: {
                     "Content-Type": "text/plain; charset=utf-8",
                     "X-Images": encodeURIComponent(JSON.stringify(images))
@@ -183,6 +218,10 @@ export async function POST(request) {
 
         const buildInstruction = (web, canSearch) => `
 أنت مساعد ذكي عام اسمه AI Syrian Electronic.
+- لا تعرّف عن حالك ولا تبدأ بـ "أهلاً بك" إلا إذا سألك المستخدم مين أنت. جاوب على السؤال مباشرة.
+- الموقع بيعرض صور، فلا تقل أبداً إنك ما بتقدر تبعت صور.
+- معلومة ثابتة: رئيس الولايات المتحدة الحالي هو دونالد ترامب (من 20 كانون الثاني 2025).
+- معلومة ثابتة: رئيس سوريا الحالي هو أحمد الشرع (رئيس المرحلة الانتقالية من 29 كانون الثاني 2025)، وبشار الأسد سقط نظامه في كانون الأول 2024.
 
 قواعد الإجابة:
 - بالسلامات (كيفك، شو أخبارك، مرحبا) رد على سؤالو بالتحديد بشكل طبيعي وقصير، ونوّع الصياغة وما تكرر نفس الجملة، وبدون إيموجي. انتبه للإملاء.
@@ -229,8 +268,8 @@ ${canSearch
         let result;
         let lastError;
 
-        // أولًا: بحث غوغل المدمج
-        if (needsSearch) {
+        // إذا في مفتاح Tavily منبحث فيه دايماً لأنو مضمون، وإلا منجرب بحث غوغل
+        if (needsSearch && !process.env.TAVILY_API_KEY) {
             try {
                 result = await start(SEARCH_MODEL, "", [{ googleSearch: {} }]);
             } catch (error) {
@@ -238,7 +277,7 @@ ${canSearch
             }
         }
 
-        // إذا ما مشي: منبحث بـ Tavily ومنسأل الموديلات التانية
+        // منبحث بـ Tavily (إذا في مفتاح) ومنسأل الموديلات
         if (!result) {
             const web = needsSearch ? await searchWeb(latestQuestion) : "";
 
