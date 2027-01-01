@@ -5,7 +5,7 @@ const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 // يمكن تغيير النماذج من البيئة، مثال:
 // GEMINI_MODELS=gemini-2.5-flash,gemini-2.0-flash
-const MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-3.8-flash")
+const MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-2.5-flash-lite,gemini-3.8-flash")
     .split(",")
     .map((model) => model.trim())
     .filter(Boolean);
@@ -99,7 +99,7 @@ async function imageSubject(contents) {
                 config: {
                     systemInstruction: "If the LAST user message asks to see or receive a picture, reply with only the full name of the subject, in the user's language (use the conversation to resolve words like 'another one'). Otherwise reply only NONE.",
                     temperature: 0,
-                    abortSignal: AbortSignal.timeout(10000)
+                    abortSignal: AbortSignal.timeout(6000)
                 }
             });
             let text = "";
@@ -200,13 +200,24 @@ export async function POST(request) {
         const mentionsImage = /صور|photo|picture|image|كمان وحد|وحدة تانية/i.test(latestQuestion);
         const subject = !hasFile && mentionsImage ? await imageSubject(contents) : "";
         const needsImages = Boolean(subject);
+        // رسالة كلها نقاط أو رموز (بدون أي حرف أو رقم)
+        if (!hasFile && !/[\p{L}\p{N}\p{Emoji_Presentation}]/u.test(latestQuestion)) {
+            const replies = [
+                " لم أفهم عليك، اكتبلي سؤالك.",
+                "يبدو أنّ الرسالة غير كاملة , ماذا كنت تقول ؟"
+            ];
+            return new Response(replies[Math.floor(Math.random() * replies.length)], {
+                headers: { "Content-Type": "text/plain; charset=utf-8" }
+            });
+        }
+
         // طلب الصور منجاوبو مباشرة بدون الموديل
         if (needsImages) {
             // ويكيبيديا أول لأنها أدق بالأشخاص والأماكن
             let images = await wikiImages(subject);
             if (!images.length) images = await searchImages(subject);
 
-            return new Response(images.length ? `تفضل، هي صورة ${subject}:` : "ما لقيت صور لهالطلب، جرّب اكتب الاسم بشكل أوضح.", {
+            return new Response(images.length ? /[\u0600-\u06FF]/.test(latestQuestion) ? `تفضل، هي صورة ${subject}:` : `${subject}:` : "ما لقيت صور لهالطلب، جرّب اكتب الاسم بشكل أوضح.", {
                 headers: {
                     "Content-Type": "text/plain; charset=utf-8",
                     "X-Images": encodeURIComponent(JSON.stringify(images))
@@ -218,6 +229,8 @@ export async function POST(request) {
 
         const buildInstruction = (web, canSearch) => `
 أنت مساعد ذكي عام اسمه AI Syrian Electronic.
+- أهم قاعدة (Most important rule): always reply in the same language as the user's LAST message, whatever it is. "Hello" gets an English reply, "Bonjour" a French one, عربي بالعربي.
+- ممنوع تكرر نفس الجملة، وممنوع ترد بـ "أهلاً بك، كيف يمكنني مساعدتك؟". رد على مضمون الرسالة نفسها.
 - لا تعرّف عن حالك ولا تبدأ بـ "أهلاً بك" إلا إذا سألك المستخدم مين أنت. جاوب على السؤال مباشرة.
 - الموقع بيعرض صور، فلا تقل أبداً إنك ما بتقدر تبعت صور.
 - معلومة ثابتة: رئيس الولايات المتحدة الحالي هو دونالد ترامب (من 20 كانون الثاني 2025).
@@ -253,7 +266,7 @@ ${canSearch
                 systemInstruction: buildInstruction(web, Boolean(tools)),
                 temperature: needsSearch ? 0.3 : 0.9,
                 maxOutputTokens: 4096,
-                abortSignal: AbortSignal.timeout(60000),
+                abortSignal: AbortSignal.timeout(25000),
                 ...(tools && { tools })
             }
         });
@@ -329,9 +342,15 @@ ${canSearch
     } catch (error) {
         console.error("Chat API error:", error);
         const status = error?.status === 401 || error?.status === 403 ? 401 : 500;
+        // منبين سبب الخطأ حتى نعرف وين المشكلة
+        const reason =
+            error?.status === 429 ? "خلص الحد المجاني مؤقتاً، جرّب بعد شوي (429)" :
+            error?.status === 404 ? "اسم الموديل غير موجود (404)" :
+            /abort|timeout/i.test(`${error?.name} ${error?.message}`) ? "تأخر الرد كتير (timeout)" :
+            `رمز الخطأ: ${error?.status || error?.name || "غير معروف"}`;
         const message = status === 401
             ? "مفتاح Gemini غير صحيح أو غير مفعّل. تأكد من GEMINI_API_KEY."
-            : "تعذر الحصول على إجابة من Gemini. تأكد من تفعيل Gemini API وأسماء النماذج في الإعدادات.";
+            : `تعذر الحصول على إجابة من Gemini. ${reason}`;
         return Response.json({ error: message }, { status });
     }
 }
