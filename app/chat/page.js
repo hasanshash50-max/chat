@@ -151,7 +151,7 @@ export default function Chat() {
     }
 
     function deleteChat(id) {
-        if (!window.confirm("بدك تمحي هالمحادثة؟")) return;
+        if (!window.confirm(" هل تريد مسح هذه المحادثة؟")) return;
 
         setChats((prev) => storeChats(prev.filter((c) => c.id !== id)));
         if (id === chatId) newChat();
@@ -302,7 +302,7 @@ export default function Chat() {
 
                 {listOpen && (
                     <div className="list" dir="rtl">
-                        {!chats.length && <div>ما في محادثات محفوظة</div>}
+                        {!chats.length && <div>لا يوجد محادثات محفوظة</div>}
                         {chats.map((chat) => (
                             <div key={chat.id} className="row">
                                 <button type="button" className={chat.id === chatId ? "open active" : "open"}
